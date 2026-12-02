@@ -1,6 +1,5 @@
 import numpy as np
 from sklearn.metrics import silhouette_score, pairwise_distances
-from sklearn.metrics.pairwise import cosine_similarity
 import random
 
 

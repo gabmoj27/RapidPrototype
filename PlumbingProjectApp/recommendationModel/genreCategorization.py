@@ -1,6 +1,5 @@
 import requests
 import re
-import time
 
 WIKI_SEARCH_URL = "https://en.wikipedia.org/w/api.php"
 WIKI_PARSE_URL = "https://en.wikipedia.org/w/api.php"
@@ -166,15 +165,6 @@ def fetch_wikipedia_genres(title: str, author: str = None):
     except Exception as e:
         print(f"[Wikipedia Genre Error] {title}: {e}")
         return ["literary-fiction"]
-
-def bulk_fetch(titles, delay=0.2):
-    results = {}
-
-    for t in titles:
-        results[t] = fetch_wikipedia_genres(t)
-        time.sleep(delay)
-
-    return results
 
 if __name__ == "__main__":
     print(fetch_wikipedia_genres("Dune"))

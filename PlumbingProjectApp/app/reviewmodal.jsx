@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
     View,
     Text,
@@ -8,9 +8,6 @@ import {
     ScrollView,
 } from "react-native";
 import { Star } from "lucide-react-native";
-import { auth, app } from "../backend/firebaseConfig";
-import { onAuthStateChanged } from "firebase/auth";
-import { getFirestore, doc, getDoc, updateDoc, deleteField } from "firebase/firestore";
 
 export default function ReviewModal({
     modalVisible,

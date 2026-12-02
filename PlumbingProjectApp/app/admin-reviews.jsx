@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { RequireAccess } from "../components/requireaccess";
 import { getAuth } from "firebase/auth";
 import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
-import { Mail, MailCheck, Filter, Scroll } from "lucide-react";
-import { View, Text, ScrollView } from "react-native";
+import { Mail, MailCheck, Filter } from "lucide-react";
+import { ScrollView } from "react-native";
 
 export default function AdminReviews() {
   const [search, setSearch] = useState("");

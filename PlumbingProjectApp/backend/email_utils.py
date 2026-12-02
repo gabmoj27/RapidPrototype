@@ -1,4 +1,4 @@
-from typing import Literal, Dict, List, Optional
+from typing import Literal, Dict, Optional
 
 SENDER_NAME = "Bibliomaniacs Review Team"
 
@@ -288,24 +288,3 @@ This is an automated message. Please do not reply.
         "book_title": book_title,
         "reviewer_name": recipient_name,
     }
-
-
-# =============================
-# Bulk Generator
-# =============================
-
-def generate_bulk_email_drafts(reviews_data: List[Dict]) -> List[Dict[str, str]]:
-    """
-    Generate email drafts for multiple review notifications.
-    """
-    return [
-        generate_email_draft(
-            recipient_email=review["email"],
-            recipient_name=review["name"],
-            book_title=review["book_title"],
-            author=review["author"],
-            status=review["status"],
-            comment=review.get("comment"),
-        )
-        for review in reviews_data
-    ]

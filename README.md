@@ -47,11 +47,6 @@ Alternatively, set it as an environment variable (recommended for production):
 bashexport FIREBASE_SERVICE_KEY=$(cat path/to/serviceKey.json)
 ### Configure Redis
 Make sure Redis is running on localhost:6379 (default), or update the connection settings in backend/cache.py to point to your Redis instance.
-### Set Admin Emails
-In backend/config.py, add the email addresses that should have admin access:
-pythonADMIN_EMAILS = ["admin@example.com"]
-
-
 ## Running the App
 
 Development (frontend + backend together)
@@ -87,12 +82,8 @@ PlumbingProjectApp/
 │   │   └── *.py
 │   ├── app.py
 │   ├── cache.py
-│   ├── cache_utils.py
-│   ├── config.py
-│   ├── data_loader.py
 │   ├── email_utils.py
 │   ├── firebaseConfig.js
-│   ├── genre_images.py
 │   └── serviceKey.json
 ├── .gitignore
 └── package.json
@@ -106,7 +97,6 @@ EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
 EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_storage_bucket
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
-ADMIN_EMAILS=admin_emails
 
 ## Setup Notes
 
@@ -114,9 +104,7 @@ serviceKey.json contains sensitive credentials — never commit it to version co
 
 Redis must be running before starting the backend, as it is used for caching prompts and responses.
 
-The recommendation model (commented out in app.py) is not active in the current build.
-
-Admin emails in .env should each be separated by a space, no commas
+The standalone recommendation-model scripts are not wired into the running app.
 
 
 ## Tech Stack Overview
@@ -155,4 +143,4 @@ LLM Model Used: Mistral-7B-Instruct-v0.2
 
 #### PDF Generation
 
-jsPDF – React library used for exporting and generating PDF documents
+ReportLab – Python library used for generating PDF documents

@@ -1,9 +1,7 @@
-import React from "react";
 import { View, Text, Pressable, ImageBackground } from "react-native";
 import { useRouter } from "expo-router";
 import { RequireAccess } from "../components/requireaccess";
 import { useState, useEffect } from "react";
-import { auth, app } from "../firebaseConfig";
 import { getAuth } from "firebase/auth";
 
 export default function AdminHomePage() {

@@ -66,17 +66,6 @@ def create_review(data):
     return review.save()
 
 
-def process_review(review_id, approved, admin_comment=None):
-    review = Review.collection.get(review_id)
-    review.approved = approved
-    review.date_processed = datetime.now()
-    
-    if admin_comment:
-        review.comment_to_user = admin_comment
-    
-    return review.update()
-
-
 def calculate_user_hours(email):
     reviews = Review.collection.filter('email', '==', email).filter('approved', '==', True).fetch()
     total_hours = sum(0.5 for r in reviews)

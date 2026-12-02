@@ -3,40 +3,25 @@ import firebase_admin
 from firebase_admin import credentials, auth, firestore
 from flask_cors import CORS
 import asyncio
-from datetime import datetime, timedelta
 import hashlib
 from modelsetup import chat
 from cache import get_cache, set_cache, make_prompt_key, delete_cache_prefix
-from config import ADMIN_EMAILS
 from fireo import connection
 from fireo.models import Model
-from fireo.fields import TextField, IDField, NumberField, ListField
-from review_model import Review, create_review, process_review, calculate_user_hours
+from fireo.fields import TextField, IDField
+from review_model import Review, create_review, calculate_user_hours
 import traceback
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.lib import colors
-from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas as pdf_canvas
 from reportlab.lib.utils import ImageReader
 import io
 import re
 import os
-from email_utils import generate_email_draft, generate_bulk_email_drafts
+from email_utils import generate_email_draft
 from better_profanity import profanity
-import logging
-# from recommendationModel.parsing import load_books, load_reviews
-# from recommendationModel.embeddings import EmbeddingBuilder
-# from recommendationModel.model import HybridRecommender
-# from recommendationModel.evaluation import RecommenderEvaluator
-# from recommendationModel.housedBooks.modelIncorp import (AvailabilityCache, AvailabilityService, ContextAwareRecommender)
-# from recommendationModel.parsing import make_book_id, normalize_text
-# from recommendationModel.genreCategorization import fetch_wikipedia_genres
-from genre_images import get_genre_image
-import pickle
-import base64
-# from data_loader import get_books, get_recommender_instance
 
 app = Flask(__name__)
 CORS(app)
@@ -75,183 +60,6 @@ REJECTION_REASON_TEMPLATES = {
 
     "limit": """You have exceeded the daily limit of two reviews. Please submit again on the next day."""
 }
-
-def firestore_reviews_to_model_format(firestore_reviews, books):
-    from recommendationModel.parsing import make_book_id, normalize_text
-    from recommendationModel.sentiment import ReviewSentimentAnalyzer
-
-    analyzer = ReviewSentimentAnalyzer()
-
-    seen = set()
-
-    for r in firestore_reviews:
-        if not r.approved:
-            continue
-
-        title = r.book_title
-        author = r.author
-
-        if not title or not author:
-            continue
-
-        book_id = make_book_id(title, author)
-
-        if book_id not in books:
-
-            genres = fetch_wikipedia_genres(title, author)
-
-            books[book_id] = {
-                "title": title,
-                "author": author,
-                "genres": genres,
-                "reviews": []
-            }
-        
-        try:
-            stars = int(r.rating)
-        except:
-            stars = None
-
-        raw_grades = r.recommended_audience_grade or []
-        clean_grades = []
-
-        if isinstance(raw_grades, list):
-            for g in raw_grades:
-                try:
-                    clean_grades.append(int(g))
-                except:
-                    continue
-        else:
-            try:
-                clean_grades.append(int(raw_grades))
-            except:
-                pass
-
-        key = (book_id, normalize_text(r.review or ""))
-
-        if key in seen:
-            continue
-        seen.add(key)
-
-        sentiment = analyzer.score(r.review) if r.review else 0.5
-
-        books[book_id]["reviews"].append({
-            "stars": int(r.rating) if r.rating else None,
-            "text": normalize_text(r.review or ""),
-            "recommended_grades": clean_grades,
-            "sentiment": sentiment
-        })
-
-    return books
-def firestore_ratings_to_book_data(ratings_docs, books):
-    for r in ratings_docs:
-        title = r.get("title")
-        author = r.get("author")
-
-        if not title or not author:
-            continue
-
-        book_id = make_book_id(title, author)
-        rating = r.get("rating")
-
-        if not book_id or rating is None:
-            continue
-
-        title = r.get("title")
-        author = r.get("author")
-
-        if not title or not author:
-            continue
-
-        book_id = make_book_id(title, author)
-
-        if book_id not in books:
-
-            genres = fetch_wikipedia_genres(title, author)
-
-            books[book_id] = {
-                "title": title,
-                "author": author,
-                "genres": genres,
-                "reviews": []
-            }
-        
-
-        try:
-            stars = int(rating)
-        except:
-            continue
-
-        if not books[book_id]["genres"]:
-            books[book_id]["genres"] = fetch_wikipedia_genres(
-                books[book_id]["title"]
-            )
-
-        # basically create synthetic review
-        books[book_id]["reviews"].append({
-            "stars": stars,
-            "text": "", 
-            "recommended_grades": [],
-            "sentiment": stars / 5 
-        })
-
-    return books
-# def load_or_train_model():
-#     cache_key = "book_embeddings"
-#     cached = get_cache(cache_key)
-#     books_data=get_books()
-
-#     if cached:
-#         print("Loading embeddings from cache...")
-#         book_embeddings = pickle.loads(base64.b64decode(cached))
-#     else:
-#         print("Training new model...")
-
-#         embedder = EmbeddingBuilder()
-#         book_embeddings = embedder.build_book_embeddings(books_data)
-
-#         set_cache(
-#             cache_key,
-#             base64.b64encode(pickle.dumps(book_embeddings)).decode("utf-8"),
-#             ttl=86400
-#         )
-
-#     recommender = HybridRecommender(book_embeddings, books_data)
-
-#     context_recommender = ContextAwareRecommender(
-#         base_recommender=recommender,
-#         books=books_data,
-#         availability_service=availability_service,
-#         initial_pool=50,
-#         expansion_step=50,
-#         max_pool=300
-#     )
-
-#     return book_embeddings, recommender, context_recommender
-
-# cache = AvailabilityCache(
-#     redis_host="localhost",
-#     redis_port=6380,
-# )
-
-# availability_service = AvailabilityService(cache)
-
-# books_data = load_books("./backend/recommendationModel/reviewedBooks.csv")
-# books_data = load_reviews("./backend/recommendationModel/bigReviews.csv", books_data)
-# firestore_reviews = list(Review.collection.fetch())
-# books_data = firestore_reviews_to_model_format(firestore_reviews, books_data)
-# ratings_docs = [doc.to_dict() for doc in db.collection("ratings").stream()]
-# books_data = firestore_ratings_to_book_data(ratings_docs, books_data)
-# for book_id, book in books_data.items():
-#     if not book.get("genres"):
-#         book["genres"] = fetch_wikipedia_genres(
-#             book["title"],
-#             book.get("author")
-#         )
-# book_embeddings, recommender, context_recommender = load_or_train_model()
-# print("Model Ready.")
-
-
 
 class Book(Model):
     id = IDField()
@@ -313,92 +121,6 @@ def get_all_users():
 @app.route("/check_content", methods=["POST"])
 def check_content():
     return jsonify({"ok": True, "flags": []}), 200
-
-    data = request.get_json(silent=True) or {}
-    text = data.get("text", "").strip()
-
-    if not text:
-        return jsonify({"ok": True, "flags": []}), 200
-
-    flags = []
-
-    if profanity.contains_profanity(text):
-        flags.append({
-            "type": "profanity",
-            "message": "Your review contains inappropriate language. Please revise before submitting."
-        })
-
-        censored = profanity.censor(text)
-        original_words = text.split()
-        censored_words = censored.split()
-
-        bad_words = [
-            orig for orig, cens in zip(original_words, censored_words)
-            if orig != cens
-        ]
-
-        logging.warning(f"Profanity detected: {bad_words}")
-
-    words = text.split()
-    word_count = len(words)
-
-    if word_count >= 20:
-        from collections import Counter
-        freq = Counter(w.lower() for w in words)
-        most_common_word, most_common_count = freq.most_common(1)[0]
-        if most_common_count / word_count > 0.20 and most_common_word not in {"the","a","an","and","is","of","to","in","it","was","i"}:
-            flags.append({
-                "type": "spam_repetition",
-                "message": f'Your review repeats the word "{most_common_word}" too many times. Please write a more varied review.'
-            })
-
-    if word_count >= 10:
-        alpha_words = [w for w in words if w.isalpha()]
-        if alpha_words:
-            caps_ratio = sum(1 for w in alpha_words if w.isupper() and len(w) > 1) / len(alpha_words)
-            if caps_ratio > 0.6:
-                flags.append({
-                    "type": "spam_caps",
-                    "message": "Your review appears to be written in excessive capital letters. Please use normal casing."
-                })
-
-    if word_count >= 10:
-        avg_len = sum(len(w) for w in words) / word_count
-        if avg_len < 2.5:
-            flags.append({
-                "type": "spam_gibberish",
-                "message": "Your review doesn't appear to contain real words. Please write a genuine review."
-            })
-
-    letters = [c.lower() for c in text if c.isalpha()]
-    if len(letters) > 40:
-        vowels = sum(1 for c in letters if c in "aeiou")
-        if vowels / len(letters) < 0.1:
-            flags.append({
-                "type": "spam_gibberish",
-                "message": "Your review doesn't appear to contain real words. Please write a genuine review."
-            })
-
-    if len(text) > 30:
-        symbol_ratio = sum(1 for c in text if not c.isalnum() and not c.isspace()) / len(text)
-        if symbol_ratio > 0.35:
-            flags.append({
-                "type": "spam_symbols",
-                "message": "Your review contains too many special characters or symbols."
-            })
-
-    seen = set()
-    unique_flags = []
-    for f in flags:
-        if f["type"] not in seen:
-            seen.add(f["type"])
-            unique_flags.append(f)
-
-    return jsonify({
-        "ok": len(unique_flags) == 0,
-        "flags": unique_flags
-    }), 200
-
 
 @app.route("/notify_admins", methods=["POST"])
 def notify_admins_route():

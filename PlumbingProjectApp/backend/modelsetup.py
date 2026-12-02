@@ -1,4 +1,3 @@
-import asyncio
 from huggingface_hub import AsyncInferenceClient
 import os
 from dotenv import load_dotenv

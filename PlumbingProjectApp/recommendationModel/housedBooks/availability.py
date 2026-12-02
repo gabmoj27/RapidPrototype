@@ -1,5 +1,4 @@
 import urllib.parse
-import time
 import re
 from difflib import SequenceMatcher
 from selenium import webdriver

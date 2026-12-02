@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { Redirect, usePathname } from "expo-router";
 import { ActivityIndicator, View } from "react-native";

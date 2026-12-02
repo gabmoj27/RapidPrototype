@@ -21,7 +21,6 @@
 import redis
 import json
 from typing import List, Tuple
-from recommendationModel.housedBooks.availability import avail
 import time
 
 class AvailabilityCache:
