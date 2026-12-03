@@ -23,6 +23,9 @@ export default function Layout() {
   function getPage() {
     if (pathname.startsWith("/landingpage")) return "landingpage";
     if (pathname === "/homepage") return "homepage";
+    if (pathname.startsWith("/book-list")) return "recommendation-list-prototype";
+    if (pathname.startsWith("/recommendation-list-admin")) return "recommendation-list-prototype";
+    if (pathname.startsWith("/recommendation-list-prototype")) return "recommendation-list-prototype";
     if (pathname.startsWith("/explorer")) return "explorer";
     if (pathname.startsWith("/myreviews")) return "myreviews";
     if (pathname.startsWith("/reviewpage")) return "reviewpage";
@@ -446,6 +449,7 @@ export default function Layout() {
           {role === "no account" && (
             <>
               <NavItem icon="home-outline" IconSet={Ionicons} label="Landing Page" page="landingpage" href="/landingpage" />
+              <NavItem icon="book-outline" IconSet={Ionicons} label="Reading Lists" page="recommendation-list-prototype" href="/recommendation-list-prototype" />
               <NavItem icon="trending-up-outline" IconSet={Ionicons} label="Explorer" page="explorer" href="/explorer" />
             </>
           )}
@@ -453,6 +457,7 @@ export default function Layout() {
           {role === "user" && (
             <>
               <NavItem icon="checkbox-outline" IconSet={Ionicons} label="Homepage" page="homepage" href="/homepage" />
+              <NavItem icon="book-outline" IconSet={Ionicons} label="Reading Lists" page="recommendation-list-prototype" href="/recommendation-list-prototype" />
               <NavItem icon="trending-up-outline" IconSet={Ionicons} label="Explorer" page="explorer" href="/explorer" />
               <NavItem icon="document-text-outline" IconSet={Ionicons} label="My Reviews" page="myreviews" href="/myreviews" />
               <NavItem icon="file-tray-full-outline" IconSet={Ionicons} label="Certificates" page="certificate" href="/certificate" />
@@ -465,6 +470,7 @@ export default function Layout() {
             <NavItem icon="checkbox-outline" IconSet={Ionicons} label="Admin Homepage" page="adminhomepage" href="/adminhomepage" />
             <NavItem icon="calendar-outline" IconSet={Ionicons} label="Admin Dashboard" page="admindashboard" href="/admindashboard" />
             <NavItem icon="document-text-outline" IconSet={Ionicons} label="Admin Reviews" page="admin-reviews" href="/admin-reviews" />
+            <NavItem icon="book-outline" IconSet={Ionicons} label="Reading Lists" page="recommendation-list-prototype" href="/recommendation-list-prototype" />
             
             <View style={{ height: 1, backgroundColor: "#e5e7eb", marginVertical: 20 }} />
             <NavItem icon="trending-up-outline" IconSet={Ionicons} label="Explorer" page="explorer" href="/explorer" />
