@@ -63,7 +63,7 @@ export default function LibraryRecommendations() {
   }, [activeCategory, readingLists, searchQuery]);
 
   return (
-    <main className="min-h-full bg-[#f7faf6] px-4 py-7 text-[#243b2c] sm:px-7 sm:py-10">
+    <main className="h-full overflow-y-auto overscroll-contain bg-[#f7faf6] px-4 py-7 text-[#243b2c] sm:px-7 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <section className="relative overflow-hidden rounded-[28px] border border-[#dce9dc] bg-gradient-to-br from-[#eaf6ea] via-[#f5faf3] to-[#fffdf7] px-6 py-8 shadow-sm sm:px-10 sm:py-11">
           <div className="pointer-events-none absolute -right-10 -top-14 h-56 w-56 rounded-full border-[28px] border-white/40" />

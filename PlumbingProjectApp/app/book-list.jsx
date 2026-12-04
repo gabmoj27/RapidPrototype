@@ -42,7 +42,7 @@ export default function BookList() {
 
   if (!list) {
     return (
-      <main className="min-h-full bg-[#f7faf6] px-4 py-10 text-[#243b2c] sm:px-7">
+      <main className="h-full overflow-y-auto overscroll-contain bg-[#f7faf6] px-4 py-10 text-[#243b2c] sm:px-7">
         <div className="mx-auto max-w-4xl rounded-2xl border border-[#e0e9df] bg-white p-8 text-center shadow-sm">
           <BookOpen className="mx-auto h-10 w-10 text-[#4e8259]" />
           <h1 className="mt-4 text-2xl font-bold text-[#224c2f]">Reading list not found</h1>
@@ -56,7 +56,7 @@ export default function BookList() {
   }
 
   return (
-    <main className="min-h-full bg-[#f7faf6] px-4 py-7 text-[#243b2c] sm:px-7 sm:py-10">
+    <main className="h-full overflow-y-auto overscroll-contain bg-[#f7faf6] px-4 py-7 text-[#243b2c] sm:px-7 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <Link href="/recommendation-list-prototype" className="inline-flex items-center gap-2 rounded-full px-1 py-2 text-sm font-semibold text-[#4d7053] transition hover:text-[#245b35]">
           <ArrowLeft aria-hidden="true" className="h-4 w-4" /> All reading lists
