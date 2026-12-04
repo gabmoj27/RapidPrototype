@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Pressable, TextInput, Modal, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Pressable, TextInput, Modal, ScrollView, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { auth, app } from "../backend/firebaseConfig";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { getFirestore, doc, getDoc, updateDoc, deleteField } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc, deleteField } from "firebase/firestore";
 import axios from "axios";
   
 
@@ -12,6 +13,8 @@ export default function ProfilePage() {
     const db = getFirestore(app);
 
     const [loading, setLoading] = useState(true);
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [reviews, setReviews] = useState([]);
     const [userUid, setUserUid] = useState(null);
 
     const [role, setRole] = useState(null);
@@ -47,6 +50,9 @@ export default function ProfilePage() {
     const [editGrade, setEditGrade] = useState("");
     const [editSchool, setEditSchool] = useState("");
     const [editGenres, setEditGenres] = useState([]);
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [saveError, setSaveError] = useState("");
+    const [saveMessage, setSaveMessage] = useState("");
 
     const gradeOptions = ["6", "7", "8", "9", "10", "11", "12"];
 
@@ -58,6 +64,8 @@ export default function ProfilePage() {
         setEditGrade(grade);
         setEditSchool(school);
         setEditGenres(genres);
+        setSaveError("");
+        setSaveMessage("");
         setModalVisible(true);
     };
 
@@ -100,7 +108,10 @@ export default function ProfilePage() {
     };
 
     const saveProfile = async () => {
-        if (!userUid) return;
+        if (!userUid) {
+            setSaveError("Please sign in before saving your profile.");
+            return;
+        }
 
         const userRef = doc(db, "users", userUid);
 
@@ -128,16 +139,61 @@ export default function ProfilePage() {
         if (editGenres.length > 0) updates.favoriteGenres = editGenres;
         else updates.favoriteGenres = deleteField();
 
-        await updateDoc(userRef, updates);
+        setSavingProfile(true);
+        setSaveError("");
+        setSaveMessage("");
+        try {
+            // merge also creates the profile document if it does not exist yet.
+            await setDoc(userRef, updates, { merge: true });
 
-        setFirstName(fn);
-        setLastName(ln);
-        setPhone(p);
-        setGrade(editGrade);
-        setSchool(s);
-        setGenres(editGenres);
+            setFirstName(fn);
+            setLastName(ln);
+            setPhone(p);
+            setGrade(editGrade);
+            setSchool(s);
+            setGenres(editGenres);
+            setModalVisible(false);
+            setSaveMessage("Your profile has been updated.");
+        } catch (error) {
+            console.error("Failed to save profile:", error);
+            setSaveError("We couldn’t save your changes. Check your connection and try again.");
+        } finally {
+            setSavingProfile(false);
+        }
+    };
 
-        setModalVisible(false);
+    const loadReviews = async (user) => {
+        if (!user) {
+            setReviews([]);
+            setReviewsLoading(false);
+            return;
+        }
+
+        try {
+            const idToken = await user.getIdToken(true);
+            const response = await fetch("https://bibliomaniacs-ytnd.onrender.com/get_user_reviews", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idToken }),
+            });
+            const data = await response.json();
+            if (response.ok && Array.isArray(data.reviews)) {
+                setReviews(data.reviews.map((review) => ({
+                    id: review.id,
+                    bookTitle: review.book_title || "Untitled book",
+                    review: review.review || "",
+                    rating: Number(review.rating) || 0,
+                    status: review.status || "Pending",
+                })));
+            } else {
+                setReviews([]);
+            }
+        } catch (error) {
+            console.error("Failed to load profile reviews:", error);
+            setReviews([]);
+        } finally {
+            setReviewsLoading(false);
+        }
     };
 
 useEffect(() => {
@@ -148,13 +204,17 @@ useEffect(() => {
             setLoading(false);
             setCurrentUser(null);
             setRole(null);
+            setReviews([]);
+            setReviewsLoading(false);
             return;
         }
 
         setUserUid(user.uid);
         setCurrentUser(user);
         setEmail(user.email ?? "");
+        setReviewsLoading(true);
         await loadProfile(user.uid);
+        await loadReviews(user);
 
         try {
             const idToken = await user.getIdToken(true);
@@ -181,67 +241,171 @@ const handleLogout = async () => {
     }
 };
 
-return (
-        <View className="flex-1 bg-[#f5fdf5] px-5 py-6">
-            <Text className="profileH1">Profile</Text>
+const fullName = `${first_name} ${last_name}`.trim() || "Reader Profile";
+const initials = `${first_name?.[0] || ""}${last_name?.[0] || ""}`.toUpperCase() || "R";
+const approvedReviews = reviews.filter((review) => String(review.status).toLowerCase() === "approved");
 
-            <View className="profileCard">
-                <View className="flex-1">
-                    <Text className="profileName">{`${first_name} ${last_name}`.trim()|| "Unnamed User"}</Text>
-                    <Text className="profileEmail">{email || "--"}</Text>
-                    <Text className="profileRole">
-                    {role === "admin" ? "Bibliomaniacs Admin" : "Bibliomaniacs Reviewer"}
-                    </Text>
-                </View>
-            </View>
-
-            <View className="profileInfoCard">
-                <Text className="sectionTitle">Account Information</Text>
-
-                <View className="infoRow">
-                    <Text className="infoLabel">Phone Number</Text>
-                    <Text className="infoValue">{phone || "--"}</Text>
-                </View>
-{role !== "admin" && (
-  <>
-    <View className="infoRow">
-      <Text className="infoLabel">Grade</Text>
-      <Text className="infoValue">{grade || "--"}</Text>
-    </View>
-
-    <View className="infoRow">
-      <Text className="infoLabel">School</Text>
-      <Text className="infoValue">{school || "--"}</Text>
-    </View>
-
-    <View className="infoRow">
-      <Text className="infoLabel">Favorite Genres</Text>
-      {genres.length === 0 ? (
-        <Text className="infoValue text-neutral-500">None selected</Text>
-      ) : (
-        <View className="genresContainer">
-          {genres.map((g) => (
-            <View key={g} className="genreChip">
-              <Text className="genreChipText">{g}</Text>
-            </View>
-          ))}
+if (loading) {
+    return (
+        <View className="flex-1 items-center justify-center bg-[#f8fbf7]">
+            <ActivityIndicator size="large" color="#2b7a4b" />
+            <Text className="mt-3 text-sm text-[#718174]">Loading profile…</Text>
         </View>
-      )}
-    </View>
-  </>
-)}
-            </View>
-            <View className="profileCtaRow">
-                <Pressable className="primaryBtn editBtn" onPress={openModal}>
-                    <Text className="primaryText text-center">Edit Profile</Text>
-                </Pressable>
+    );
+}
 
-                <Pressable
-                    className="landingSecondaryBtn editBtnOut"
-                    onPress={handleLogout}>
-                    <Text className="landingSecondaryText text-center">Log Out</Text>
-                </Pressable>
+return (
+        <ScrollView className="flex-1 bg-[#f8fbf7]" contentContainerStyle={{ paddingBottom: 40 }}>
+          <View className="w-full max-w-[820px] self-center px-4 py-6 sm:px-7 sm:py-9">
+            <View className="relative items-center rounded-[28px] border border-[#e1ebe1] bg-white px-5 pb-6 pt-7 shadow-sm sm:px-10 sm:pb-8">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Edit profile"
+                onPress={openModal}
+                className="absolute right-4 top-4 flex-row items-center gap-2 rounded-xl border border-[#dce8dc] bg-white px-3 py-2 sm:right-6 sm:top-6"
+              >
+                <Ionicons name="create-outline" size={17} color="#2b7a4b" />
+                <Text className="text-sm font-semibold text-[#2b7a4b]">Edit profile</Text>
+              </Pressable>
+
+              <View className="mb-4 h-28 w-28 items-center justify-center rounded-full border-[5px] border-[#e0f0df] bg-[#edf7eb] shadow-sm">
+                <Text className="text-3xl font-extrabold tracking-wide text-[#39734e]">{initials}</Text>
+              </View>
+              <Text className="text-center text-3xl font-extrabold tracking-tight text-[#224c2f]">{fullName}</Text>
+              <Text className="mt-1 text-sm text-[#718174]">{email || "Reader profile"}</Text>
+              <View className="mt-2 rounded-full bg-[#f0f7ef] px-3 py-1">
+                <Text className="text-xs font-semibold text-[#4d7754]">
+                  {role === "admin" ? "Bibliomaniacs Admin" : "Bibliomaniacs Reviewer"}
+                </Text>
+              </View>
+
+              {role !== "admin" && (
+                <View className="mt-5 w-full items-center">
+                  <Text className="mb-2 text-xs font-bold uppercase tracking-[0.13em] text-[#788a7b]">Favorite genres</Text>
+                  {genres.length ? (
+                    <View className="flex-row flex-wrap justify-center gap-2">
+                      {genres.map((genre) => (
+                        <View key={genre} className="rounded-full border border-[#d2e5d2] bg-[#f1f8f0] px-3.5 py-1.5">
+                          <Text className="text-xs font-semibold text-[#376443]">{genre}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : (
+                    <Pressable onPress={openModal} className="rounded-full border border-dashed border-[#b8cfba] px-3.5 py-1.5">
+                      <Text className="text-xs font-medium text-[#65816a]">Add your favorite genres</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
             </View>
+
+            {saveMessage ? (
+              <View accessibilityRole="alert" className="mt-4 rounded-xl border border-[#cfe4cf] bg-[#eef8ed] px-4 py-3">
+                <Text className="text-sm font-semibold text-[#2b6b3e]">{saveMessage}</Text>
+              </View>
+            ) : null}
+
+            <View className="mt-7">
+              <View className="mb-3 flex-row items-end justify-between">
+                <View>
+                  <Text className="text-xs font-bold uppercase tracking-[0.14em] text-[#6b856e]">On the bookshelf</Text>
+                  <Text className="mt-1 text-xl font-bold text-[#224c2f]">Book showcase</Text>
+                </View>
+              </View>
+              <View className="flex-row overflow-hidden rounded-2xl border border-[#dce8dc] bg-white p-4 shadow-sm sm:p-5">
+                <View className="flex-1 justify-center pr-3 sm:pr-6">
+                  <View className="mb-2 self-start rounded-full bg-[#edf6ec] px-3 py-1">
+                    <Text className="text-[11px] font-bold uppercase tracking-wide text-[#4c7653]">Featured read</Text>
+                  </View>
+                  <Text className="text-lg font-bold text-[#294a32]">Your book showcase</Text>
+                  <Text className="mt-2 text-sm leading-5 text-[#68796b]">Share a book you’re reading now or one you’d recommend to a friend.</Text>
+                  <Pressable onPress={openModal} className="mt-4 flex-row items-center gap-1.5 self-start">
+                    <Text className="text-sm font-bold text-[#2b7a4b]">Personalize your profile</Text>
+                    <Ionicons name="chevron-forward" size={15} color="#2b7a4b" />
+                  </Pressable>
+                </View>
+                <View className="h-36 w-28 items-center justify-center rounded-xl border border-[#eadfc9] bg-[#fbf4e7] sm:h-40 sm:w-32">
+                  <View className="h-24 w-16 items-center justify-center rounded-md border-l-[5px] border-[#9a8050] bg-[#d7c49d] shadow-sm sm:h-28 sm:w-[76px]">
+                    <Ionicons name="book-outline" size={28} color="#6f5b37" />
+                    <Text className="mt-2 px-1 text-center text-[9px] font-bold uppercase tracking-wide text-[#6f5b37]">Your pick</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            <View className="mt-7">
+              <View className="mb-3 flex-row items-end justify-between">
+                <View>
+                  <Text className="text-xs font-bold uppercase tracking-[0.14em] text-[#6b856e]">From this reader</Text>
+                  <Text className="mt-1 text-xl font-bold text-[#224c2f]">Reviews by {first_name || "you"}</Text>
+                </View>
+                <Pressable onPress={() => router.push("/myreviews")} className="flex-row items-center gap-1 py-1">
+                  <Text className="text-sm font-semibold text-[#2b7a4b]">All reviews</Text>
+                  <Ionicons name="chevron-forward" size={15} color="#2b7a4b" />
+                </Pressable>
+              </View>
+
+              {reviewsLoading ? (
+                <View className="items-center rounded-2xl border border-[#e1ebe1] bg-white py-8">
+                  <ActivityIndicator color="#2b7a4b" />
+                  <Text className="mt-2 text-sm text-[#718174]">Loading reviews…</Text>
+                </View>
+              ) : approvedReviews.length ? (
+                <View className="flex-row flex-wrap gap-4">
+                  {approvedReviews.slice(0, 4).map((review, index) => (
+                    <Pressable key={review.id || `${review.bookTitle}-${index}`} onPress={() => router.push("/myreviews")} className="w-full overflow-hidden rounded-2xl border border-[#e1ebe1] bg-white p-4 shadow-sm sm:w-[48%]">
+                      <View className="flex-row gap-4">
+                        <View className={`h-32 w-[88px] shrink-0 items-center justify-center rounded-xl border border-white ${index % 2 === 0 ? "bg-[#f5ead8]" : "bg-[#e6f0e6]"}`}>
+                          <Ionicons name="book-outline" size={30} color="#66806a" />
+                          <Text className="mt-2 px-2 text-center text-[9px] font-bold text-[#4d6651]">{review.bookTitle}</Text>
+                        </View>
+                        <View className="flex-1">
+                          <View className="flex-row items-center gap-1">
+                            <Ionicons name="star" size={14} color="#c28d24" />
+                            <Text className="text-xs font-bold text-[#8a6b2e]">{review.rating ? review.rating.toFixed(1) : "Reviewed"}</Text>
+                          </View>
+                          <Text numberOfLines={2} className="mt-2 text-base font-bold leading-5 text-[#294a32]">{review.bookTitle}</Text>
+                          <Text numberOfLines={4} className="mt-2 text-sm leading-5 text-[#69796c]">{review.review || "A book worth sharing with other readers."}</Text>
+                        </View>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : (
+                <View className="items-center rounded-2xl border border-dashed border-[#cbdccb] bg-white px-5 py-8 text-center">
+                  <Ionicons name="chatbubble-ellipses-outline" size={26} color="#7c9a80" />
+                  <Text className="mt-2 text-base font-semibold text-[#3b5941]">Your reviews will show up here</Text>
+                  <Text className="mt-1 text-center text-sm text-[#718174]">Approved reviews give other readers a peek at what you enjoyed.</Text>
+                </View>
+              )}
+            </View>
+
+            <View className="mt-7 rounded-2xl border border-[#e1ebe1] bg-white p-5">
+              <Text className="text-base font-bold text-[#294a32]">Account details</Text>
+              <View className="mt-3 flex-row flex-wrap gap-x-8 gap-y-3">
+                <View className="min-w-[140px] flex-1">
+                  <Text className="text-xs font-semibold uppercase tracking-wide text-[#819083]">Phone</Text>
+                  <Text className="mt-1 text-sm text-[#425a46]">{phone || "Not added"}</Text>
+                </View>
+                {role !== "admin" && (
+                  <>
+                    <View className="min-w-[100px] flex-1">
+                      <Text className="text-xs font-semibold uppercase tracking-wide text-[#819083]">Grade</Text>
+                      <Text className="mt-1 text-sm text-[#425a46]">{grade || "Not added"}</Text>
+                    </View>
+                    <View className="min-w-[140px] flex-1">
+                      <Text className="text-xs font-semibold uppercase tracking-wide text-[#819083]">School</Text>
+                      <Text className="mt-1 text-sm text-[#425a46]">{school || "Not added"}</Text>
+                    </View>
+                  </>
+                )}
+              </View>
+            </View>
+
+            <Pressable onPress={handleLogout} className="mt-5 self-center rounded-xl px-4 py-2">
+              <Text className="text-sm font-semibold text-[#6a7b6d]">Log out</Text>
+            </Pressable>
+          </View>
 
             <Modal
                 transparent
@@ -363,9 +527,18 @@ return (
                                 </>
                             )}
 
+                            {saveError ? (
+                                <Text accessibilityRole="alert" className="mt-4 text-sm font-medium text-red-700">{saveError}</Text>
+                            ) : null}
+
                             <View className="buttonRow mt-4">
-                                <Pressable className="primaryBtn flex-1" onPress={saveProfile}>
-                                    <Text className="primaryText text-center">Save</Text>
+                                <Pressable
+                                    className={`primaryBtn flex-1 ${savingProfile ? "opacity-60" : ""}`}
+                                    onPress={saveProfile}
+                                    disabled={savingProfile}
+                                    accessibilityState={{ disabled: savingProfile }}
+                                >
+                                    <Text className="primaryText text-center">{savingProfile ? "Saving…" : "Save"}</Text>
                                 </Pressable>
 
                                 <Pressable
@@ -381,6 +554,6 @@ return (
                 </View>
             </Modal>
 
-        </View>
+        </ScrollView>
     );
 }
