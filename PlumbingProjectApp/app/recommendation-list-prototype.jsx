@@ -71,7 +71,7 @@ export default function LibraryRecommendations() {
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#d4e2f1] bg-white/75 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.13em] text-[#326da8]">
               <Sparkles className="h-3.5 w-3.5" /> Find your next favorite
             </div>
-            <h1 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight text-[#173b63] sm:text-4xl">
+            <h1 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight text-[#173b63] sm:text-4xl" style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}>
               Good books, gathered for you.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[#53677e] sm:text-base">
@@ -121,7 +121,7 @@ export default function LibraryRecommendations() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#587493]">Browse the shelves</p>
-              <h2 id="lists-heading" className="mt-1 text-2xl font-bold tracking-tight text-[#173b63]">Reading lists</h2>
+              <h2 id="lists-heading" className="mt-1 text-2xl font-bold tracking-tight text-[#173b63]" style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}>Reading lists</h2>
             </div>
             <p className="text-sm text-[#6d7f94]">A good place to start, whatever you’re in the mood for.</p>
           </div>
@@ -168,7 +168,7 @@ export default function LibraryRecommendations() {
                           <BookMarked aria-hidden="true" className="h-3.5 w-3.5" /> {list.books?.length || 0} books
                         </span>
                       </div>
-                      <h3 className="mt-3 text-lg font-bold leading-snug text-[#1f426b]">{list.title}</h3>
+                      <h3 className="mt-3 text-lg font-bold leading-snug text-[#1f426b]" style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}>{list.title}</h3>
                       <p className="mt-2 flex-1 text-sm leading-5 text-[#65778b]">{list.description}</p>
                       <span className="mt-5 inline-flex items-center gap-2 self-start text-sm font-bold text-[#2f6fae] transition group-hover:gap-3 group-hover:text-[#245b91]">
                         Explore this list
