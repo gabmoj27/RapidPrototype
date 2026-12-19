@@ -2,11 +2,9 @@ from flask import Flask, request, jsonify, send_file
 import firebase_admin
 from firebase_admin import credentials, auth, firestore
 from flask_cors import CORS
-import asyncio
 from datetime import datetime, timedelta
 import hashlib
-from modelsetup import chat
-from cache import get_cache, set_cache, make_prompt_key, delete_cache_prefix
+from cache import get_cache, set_cache, delete_cache_prefix
 from config import ADMIN_EMAILS
 from fireo import connection
 from fireo.models import Model
@@ -1076,25 +1074,6 @@ def submit_community_rating():
         print(f"Error submitting community rating: {e}")
         return jsonify({"error": str(e)}), 500
 
-
-@app.route("/ask_question", methods=["POST"])
-def ask_question():
-    data = request.json
-    question = data.get("question")
-    if not question:
-        return jsonify({"error": "Missing 'question' field"}), 400
-
-    cache_key = make_prompt_key(question)
-    cached_response = get_cache(cache_key)
-    if cached_response:
-        return jsonify({"response": cached_response}), 200
-
-    try:
-        response = asyncio.run(chat(question))
-        set_cache(cache_key, response, ttl=3600)
-        return jsonify({"response": response}), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
 
 def get_daily_review_count(email):
     """Count how many reviews a user has submitted today"""

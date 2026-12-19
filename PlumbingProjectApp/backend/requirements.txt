@@ -5,13 +5,6 @@ fireo
 gunicorn
 python-dotenv
 redis
-langchain
-langchain-community
-langchain-core
-langgraph
-langsmith
-transformers
-huggingface-hub
 numpy
 pandas
 scipy
