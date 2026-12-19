@@ -5,8 +5,6 @@ fireo
 gunicorn
 python-dotenv
 redis
-transformers
-huggingface-hub
 numpy
 pandas
 scipy

@@ -1,6 +1,6 @@
 # Bibliomaniacs
 
-A web application built using a single React Native codebase (via React Native for Web). The application communicates with a Python Flask backend, uses Firebase for secure authentication and data storage, and integrates AI features powered by a large language model (LLM).
+A web application built using a single React Native codebase (via React Native for Web). The application communicates with a Python Flask backend and uses Firebase for secure authentication and data storage.
 
 ## Prerequisites
 Make sure you have the following installed before getting started:
@@ -89,8 +89,6 @@ PlumbingProjectApp/
 └── package.json
 
 ## Environment Variables
-HUGGINGFACEHUB_API_TOKEN=your_huggingface_token
-
 EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
 EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain
 EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
@@ -102,7 +100,7 @@ EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
 
 serviceKey.json contains sensitive credentials — never commit it to version control. Add it to .gitignore.
 
-Redis must be running before starting the backend, as it is used for caching prompts and responses.
+Redis must be running before starting the backend, as it is used for caching application responses.
 
 The standalone recommendation-model scripts are not wired into the running app.
 
@@ -135,11 +133,9 @@ Cloud Firestore (Firebase)
 
 FireORM – Used to manage Firestore data with an object-model interface
 
-#### AI / Caching
+#### Caching
 
-Redis – Used for caching responses and improving AI/LLM request performance
-LLM Model Used: Mistral-7B-Instruct-v0.2
-- Hosted on Hugging Face: https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2
+Redis – Used for caching responses and improving request performance
 
 #### PDF Generation
 
