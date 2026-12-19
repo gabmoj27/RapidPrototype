@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 
 export default function NotFound() {
   return (

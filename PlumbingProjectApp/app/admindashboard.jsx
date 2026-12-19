@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Users, Book, FileText, Plus, X, Calendar, ExternalLink, Loader } from "lucide-react";
 import { getAuth } from "firebase/auth"; // Import Firebase auth
-import { View, Text, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { RequireAccess } from "../components/requireaccess";
-import { getFirestore, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
 import { auth, app } from "../firebaseConfig";
 
 export default function AdminDashboard() {

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Search, Star, ThumbsUp, Calendar, TrendingUp, TrendingDown, Filter, ArrowLeft } from "lucide-react";
-import { View, Text, TextInput, Pressable, ScrollView, Alert } from "react-native";
+import { ScrollView } from "react-native";
 import { getAuth } from "firebase/auth";
 import { useLocalSearchParams } from "expo-router";
 

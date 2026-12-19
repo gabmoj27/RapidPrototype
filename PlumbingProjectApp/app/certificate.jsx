@@ -1,18 +1,9 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
 import { RequireAccess } from "../components/requireaccess";
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getAuth } from "firebase/auth";
-import { auth, app } from "../backend/firebaseConfig";
-import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
-import { Mail, MailCheck, Filter, Scroll } from "lucide-react";
-import { Ionicons, Octicons, FontAwesome5, AntDesign, Feather } from "@expo/vector-icons";
-import logoUrl from '../assets/logo.png';
+import { app } from "../backend/firebaseConfig";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { Feather } from "@expo/vector-icons";
 
 
 export default function ArchiveScreen() {

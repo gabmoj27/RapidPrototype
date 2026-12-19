@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, Pressable, TextInput, Modal, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { useEffect, useState } from "react";
+import { View, Text, Pressable, TextInput, Modal, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { auth, app } from "../backend/firebaseConfig";
 import { onAuthStateChanged, signOut } from "firebase/auth";

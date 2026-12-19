@@ -1,0 +1,138 @@
+Repository Dead-Code Review and Cleanup Report
+Date: 2026-12-02
+
+Scope
+-----
+This report records the dead-code and unused-dependency audit performed in this
+repository, the approved removals, and the checks run afterward. The review
+covered the Expo/React Native frontend, Flask backend, recommendation-model
+scripts, dependency manifests, lockfiles, README setup notes, and references in
+source files and configuration.
+
+First approved cleanup
+----------------------
+1. Removed the unused LangChain ecosystem dependencies from:
+   - requirements.txt
+   - PlumbingProjectApp/requirements.txt
+   - PlumbingProjectApp/backend/requirements.txt
+   The removed entries included langchain-huggingface, LangChain, LangGraph,
+   and LangSmith packages. The direct Hugging Face Hub client remains because
+   PlumbingProjectApp/backend/modelsetup.py uses AsyncInferenceClient and the
+   Flask app calls its chat helper.
+
+2. Removed unused JavaScript package dependencies from
+   PlumbingProjectApp/package.json and its package lock:
+   expo-blur, expo-linear-gradient, expo-sharing, html2canvas, jspdf, and
+   react-native-snap-carousel. The old commented PDF/sharing implementation in
+   PlumbingProjectApp/app/landingpage.jsx was also removed. The README now names
+   ReportLab as the PDF-generation library used by the backend.
+
+3. Deleted unused or empty files:
+   - PlumbingProjectApp/app/firebaseConfig.js (unused duplicate config)
+   - PlumbingProjectApp/components/Hero.jsx (empty)
+   - PlumbingProjectApp/components/ui/Button.jsx (empty)
+   - PlumbingProjectApp/components/ui/GlassCard.jsx (empty)
+
+4. Removed unused imports from the active Firebase configuration modules,
+   PlumbingProjectApp/backend/modelsetup.py, and both recommendation-model
+   sentiment modules. The Hugging Face token configuration and active model
+   client were retained.
+
+Second approved cleanup
+-----------------------
+1. Removed a disconnected backend recommendation loader and its Redis cache
+   helper:
+   - PlumbingProjectApp/backend/data_loader.py
+   - PlumbingProjectApp/backend/cache_utils.py
+   The Flask app's get_books name is its own /get_books route handler; it does
+   not import the loader. Python Redis remains in the backend requirements and
+   backend/cache.py because those are still used.
+
+2. Deleted obsolete backend modules and configuration:
+   - PlumbingProjectApp/backend/genre_images.py, whose only function had no
+     active callers
+   - PlumbingProjectApp/backend/config.py, which only exposed the unused
+     ADMIN_EMAILS setting
+   References to ADMIN_EMAILS in the README setup and environment instructions
+   were removed.
+
+3. Removed unused backend helpers and inactive code:
+   - generate_bulk_email_drafts from backend/email_utils.py
+   - process_review from backend/review_model.py
+   - bulk_fetch from both recommendationModel/genreCategorization.py copies
+   - Two unused recommendation-conversion helpers from backend/app.py
+   - The disabled model-bootstrapping/comment block in backend/app.py
+   - Code after the immediate return in the /check_content route
+   The /check_content route itself remains; it still returns its existing
+   constant response. Active review, email, genre, and recommendation routes
+   were retained.
+
+4. Removed unused frontend imports identified by parsing the JavaScript and
+   JSX modules, including unused React default imports and unused UI, Firebase,
+   icon, and helper imports. Files inside the Expo app directory were kept as
+   routes; the review removed unused imports, not route screens.
+
+5. Removed unused imports from both recommendation-model code copies, including
+   unused cosine_similarity imports in evaluation modules, unused time imports
+   in availability modules, unused avail imports in modelIncorp modules, and
+   unused defaultdict imports in parsing modules. Also removed the duplicate
+   datetime import and unused imports from backend/app.py.
+
+6. Removed unused direct package entries:
+   - JavaScript: expo-status-bar and redis
+   - Python backend requirements: matplotlib, nltk, and one duplicate
+     sentence-transformers entry
+   - PlumbingProjectApp/requirements.txt: matplotlib
+   The Python Redis package and scipy were retained because they are used or
+   required by the remaining backend/model dependencies.
+
+7. Updated README project structure and setup notes to match removed files,
+   remove the obsolete ADMIN_EMAILS instructions, describe the standalone
+   recommendation scripts accurately, and identify ReportLab for PDF output.
+
+Files and behavior intentionally retained
+------------------------------------------
+- PlumbingProjectApp/backend/modelsetup.py and the Hugging Face Hub dependency
+  remain active for chatbot responses.
+- Python Redis remains active in backend/cache.py and recommendation scripts.
+- Recommendation-model scripts and their supporting modules remain because
+  they have executable script entry points and some model modules are used by
+  those scripts.
+- Expo Router screens remain because files under app/ are routes even when no
+  source file imports them directly.
+- scipy and sentencepiece were not removed because they may be required by the
+  remaining machine-learning dependencies or supported model tokenizers.
+
+Verification performed
+----------------------
+- Updated the npm lockfile offline after dependency changes; the lockfile
+  remained consistent with package.json.
+- Parsed package.json and package-lock.json successfully.
+- Ran an AST-based JavaScript/JSX unused-import scan after the cleanup; it
+  reported no remaining unused imports or unreferenced local bindings.
+- Ran repository-wide searches for removed modules, helpers, dependencies, and
+  configuration names.
+- Ran git diff --check successfully.
+- Installed the locked frontend dependencies. The regular npm build command
+  could not find the Expo command shim, so the equivalent project-local Expo
+  CLI entry point was run directly.
+- The Expo web export succeeded and bundled 4,698 modules to
+  PlumbingProjectApp/dist.
+- No test or lint scripts are defined in the project package scripts. Python
+  syntax/tests were not run because the available Windows Python launcher could
+  not start in this environment.
+
+Backend issues noticed but not changed
+--------------------------------------
+These are behavior issues rather than dead-code removals:
+
+1. In PlumbingProjectApp/backend/app.py, /get_book_of_week calls get_books().
+   At runtime this name resolves to the Flask /get_books route handler, which
+   returns a Flask response rather than the book-data mapping the caller tests.
+
+2. PlumbingProjectApp/backend/app.py calls fetch_wikipedia_genres without an
+   active import. Some call sites catch the resulting error and use a fallback,
+   but those paths do not perform genre lookup.
+
+These backend issues were left untouched so the approved cleanup would not
+change unrelated route behavior.

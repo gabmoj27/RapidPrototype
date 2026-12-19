@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TextInput, ScrollView, SafeAreaContext, TouchableOpacity } from "react-native";
+import { useState, useEffect, useRef } from "react";
 import ReviewModal from "./reviewmodal";
 import { RequireAccess } from "../components/requireaccess";
 import { getAuth } from "firebase/auth";
-import { auth, app } from "../backend/firebaseConfig";
-import { getFirestore, doc, getDoc, updateDoc, deleteField } from "firebase/firestore";
+import { app } from "../backend/firebaseConfig";
+import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
 
 export default function MyReviews() {
   const [search, setSearch] = useState("");

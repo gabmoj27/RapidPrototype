@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { RequireAccess } from "../components/requireaccess";
 import { Link } from "expo-router";
 import { View, Text, Pressable, ScrollView, ImageBackground } from "react-native";
-import { interpolate, interpolateColor } from 'react-native-reanimated';
+import { interpolate } from 'react-native-reanimated';
 import Carousel from "react-native-reanimated-carousel";
 import { Dimensions } from "react-native";
 import { getAuth } from "firebase/auth";
-import { getFirestore, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { auth, app } from "../firebaseConfig";
+import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
+import { app } from "../firebaseConfig";
 import { router } from "expo-router";
 
 const { width } = Dimensions.get("window");

@@ -1,13 +1,13 @@
 import "./login";
-import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
 import { auth, app } from "../firebaseConfig";
 import { useState, useRef, useEffect } from "react";
-import { Image, Animated, Dimensions, Pressable, Text, View, TextInput, ScrollView, Alert } from "react-native";
+import { Image, Animated, Dimensions, Pressable, Text, View, ScrollView, Alert } from "react-native";
 import { Link, Stack, usePathname, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { signInWithPopup, GoogleAuthProvider} from "firebase/auth";
 import { Ionicons, Octicons, FontAwesome5, AntDesign } from "@expo/vector-icons";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { signOut } from "firebase/auth";
 import axios from "axios";
 import './global.css';
 

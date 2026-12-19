@@ -8,7 +8,6 @@ redis
 numpy
 pandas
 scipy
-matplotlib
 reportlab
 better-profanity
 requests
@@ -17,10 +16,8 @@ sentence-transformers
 tokenizers
 safetensors
 selenium
-sentence-transformers
 sentencepiece
 scikit-learn
-nltk
 tqdm
 packaging
 PyYAML
