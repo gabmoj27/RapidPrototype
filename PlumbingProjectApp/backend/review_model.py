@@ -32,8 +32,6 @@ class Review(Model):
     added_to_reviewed_book_list = BooleanField(default=False)
     
     # Volunteer Tracking
-    # time_earned = NumberField(default=0.5)
-    # total_hours = NumberField(default=0)
     on_volgistics = BooleanField(default=False)
     
     # Library Management
@@ -69,9 +67,5 @@ def create_review(data):
 def calculate_user_hours(email):
     reviews = Review.collection.filter('email', '==', email).filter('approved', '==', True).fetch()
     total_hours = sum(0.5 for r in reviews)
-    
-    # for review in reviews:
-    #     review.total_hours = total_hours
-    #     review.update()
     
     return total_hours

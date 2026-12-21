@@ -73,13 +73,6 @@ PlumbingProjectApp/
 ├── app/
 ├── assets/
 ├── backend/
-│   ├── recommendationModel/
-│   │   ├── housedBooks/
-│   │   ├── bigReviews.csv
-│   │   ├── reviewedBooks.csv
-│   │   ├── reviews2024.csv
-│   │   ├── requirements.txt
-│   │   └── *.py
 │   ├── app.py
 │   ├── cache.py
 │   ├── email_utils.py
@@ -102,7 +95,7 @@ serviceKey.json contains sensitive credentials — never commit it to version co
 
 Redis must be running before starting the backend, as it is used for caching application responses.
 
-The standalone recommendation-model scripts are not wired into the running app.
+The backend generates recommendations from approved reviews.
 
 
 ## Tech Stack Overview

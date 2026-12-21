@@ -12,7 +12,6 @@ from fireo.fields import TextField, IDField
 from review_model import Review, create_review, calculate_user_hours
 import traceback
 import time
-from datetime import datetime, timedelta
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas as pdf_canvas
@@ -1019,8 +1018,6 @@ def get_cached_genres(title, author):
 def get_reviews():
     cache_key = reviews_cache_key(request.args)
     cached = get_cache(cache_key)
-    # if cached:
-    #     return jsonify(cached), 200
     
     status = request.args.get("status")
     grade = request.args.get("grade", type=int)
@@ -1032,12 +1029,6 @@ def get_reviews():
     
     query = Review.collection
     
-    # if status == "approved":
-    #     query = query.filter('approved', '==', True)
-    # elif status == "pending":
-    #     query = query.filter('approved', '==', False).filter('date_processed', '==', None)
-    # elif status == "rejected":
-    #     query = query.filter('approved', '==', False)
     
     if grade is not None:
         query = query.filter('grade', '==', grade)
@@ -1435,8 +1426,6 @@ def get_user_reviews():
 
     cache_key = user_reviews_cache_key(email)
     cached = get_cache(cache_key)
-    # if cached:
-    #     return jsonify(cached), 200
     
     try:
         reviews = Review.collection.filter('email', '==', email).fetch()

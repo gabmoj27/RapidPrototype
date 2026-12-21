@@ -8,7 +8,6 @@ export default function AdminHomePage() {
   const router = useRouter();
 
   const [authReady, setAuthReady] = useState(false);
-  const [loadingBook, setLoadingBook] = useState(true);
   const [bookOfTheWeekGenre, setbookOfTheWeekGenre] = useState("");
   const API_BASE_URL = "https://bibliomaniacs-ytnd.onrender.com";
 
@@ -67,8 +66,6 @@ export default function AdminHomePage() {
   }, []);
 
   useEffect(() => {
-    const auth = getAuth();
-
     if (authReady) {
       fetchBookOfWeek();
     }
@@ -76,20 +73,16 @@ export default function AdminHomePage() {
 
   const fetchBookOfWeek = async () => {
     try {
-      setLoadingBook(true);
       const response = await fetch(`${API_BASE_URL}/get_book_of_week`);
 
       if (response.ok) {
         const data = await response.json();
         setBookOfWeek(data);
-        console.log(bookOFWeek);
       } else {
         console.error("Failed to fetch book of the week");
       }
     } catch (error) {
       console.error("Error fetching book of the week:", error);
-    } finally {
-      setLoadingBook(false);
     }
   };
 

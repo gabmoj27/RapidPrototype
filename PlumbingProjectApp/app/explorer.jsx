@@ -96,7 +96,7 @@ export default function AllReviews() {
           [book.id]: match.genres
         }));
       }
-    } catch (e) {
+    } catch {
     }
   };
 

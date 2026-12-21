@@ -7,14 +7,12 @@ import {
   signOut
 } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
-import { useRouter } from "expo-router";
 import axios from "axios";
 import { auth, app } from "../backend/firebaseConfig";
 
 const db = getFirestore(app);
 
 export default function Login() {
-  const router = useRouter();
   const [currentUser, setCurrentUser] = useState(null);
   const [role, setRole] = useState(null);
 

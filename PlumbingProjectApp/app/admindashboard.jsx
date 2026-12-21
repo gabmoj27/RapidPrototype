@@ -44,7 +44,7 @@ const [reviewStats, setReviewStats] = useState({
       }
       
       return null;
-    } catch (error) {
+    } catch {
       return null;
     }
   };
@@ -74,7 +74,6 @@ const [reviewStats, setReviewStats] = useState({
 
   useEffect(() => {
     const auth = getAuth();
-    const user = auth.currentUser;
 
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (!user) return;
@@ -94,7 +93,7 @@ const [reviewStats, setReviewStats] = useState({
         if (filtered.length !== current.length) {
           await updateDoc(userRef, { notifications: filtered });
         }
-      } catch (err) {
+      } catch {
         console.error("Failed clearing review_status notifications");
       }
     });
@@ -124,10 +123,10 @@ const [reviewStats, setReviewStats] = useState({
         const data = await response.json();
         setAdmins(data);
       } else {
-        const error = await response.json();
+        await response.json();
         console.error("Failed to fetch admins");
       }
-    } catch (error) {
+    } catch {
       console.error("Error fetching admins");
     } finally {
       setLoadingAdmins(false);
@@ -160,10 +159,10 @@ const [reviewStats, setReviewStats] = useState({
           setNewAdminEmail("");
           setShowAddAdmin(false);
         } else {
-          const error = await response.json();
+          await response.json();
           alert("Failed to add admin");
         }
-      } catch (error) {
+      } catch {
         alert("Failed to add admin");
       }
     }
@@ -199,7 +198,7 @@ const [reviewStats, setReviewStats] = useState({
         const error = await response.json();
         alert(error.error || "Failed to remove admin");
       }
-    } catch (error) {
+    } catch {
       alert("Failed to remove admin");
     }
   };
@@ -222,7 +221,7 @@ const [reviewStats, setReviewStats] = useState({
       } else {
         console.error("Failed to fetch book of the week");
       }
-    } catch (error) {
+    } catch {
       console.error("Error fetching book of the week");
     } finally {
       setLoadingBook(false);
@@ -270,7 +269,7 @@ const [reviewStats, setReviewStats] = useState({
           const error = await response.json();
           alert(error.error || "Failed to update book of the week");
         }
-      } catch (error) {
+      } catch {
         alert("Failed to update book of the week");
       }
     }
@@ -299,7 +298,7 @@ const [reviewStats, setReviewStats] = useState({
       } else {
         console.error("Failed to fetch review stats");
       }
-    } catch (error) {
+    } catch {
       console.error("Error fetching review stats");
     } finally {
       setLoadingStats(false);

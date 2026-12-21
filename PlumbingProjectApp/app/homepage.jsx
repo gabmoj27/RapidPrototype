@@ -15,9 +15,7 @@ const CARD_WIDTH = Math.min(width * 0.7, 340);
 
 export default function LandingPage() {
   const [recommendations, setRecommendations] = useState([]);
-  const [loadingRecs, setLoadingRecs] = useState(true);
   const [authReady, setAuthReady] = useState(false);
-  const [loadingBook, setLoadingBook] = useState(true);
   const [bookOfTheWeekGenre, setbookOfTheWeekGenre] = useState("");
   const [selectedReview, setSelectedReview] = useState(null);
   const [reviewMessage, setReviewMessage] = useState("");
@@ -47,7 +45,6 @@ export default function LandingPage() {
 
   useEffect(() => {
     const auth = getAuth();
-    const user = auth.currentUser;
 
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
       if (!user) return;
@@ -72,8 +69,6 @@ export default function LandingPage() {
           }
         } catch (err) {
           console.error("Rec fetch failed:", err);
-        } finally {
-          setLoadingRecs(false);
         }
       }
 
@@ -155,8 +150,6 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const auth = getAuth();
-
     if (authReady) {
       fetchBookOfWeek();
     }
@@ -164,7 +157,6 @@ export default function LandingPage() {
 
   const fetchBookOfWeek = async () => {
     try {
-      setLoadingBook(true);
       const response = await fetch(`${API_BASE_URL}/get_book_of_week`);
 
       if (response.ok) {
@@ -176,8 +168,6 @@ export default function LandingPage() {
       }
     } catch (error) {
       console.error("Error fetching book of the week:", error);
-    } finally {
-      setLoadingBook(false);
     }
   };
 
@@ -191,30 +181,9 @@ export default function LandingPage() {
       "The conscience of a town steeped in prejudice, violence and hypocrisy is pricked by the stamina of one man's struggle for justice. But the weight of history will only tolerate so much.",
   };
 
-  const topRecs = [
-    {
-      title: "Harry Potter",
-      meta: "Fantasy · 4.7 ★",
-    },
-    {
-      title: "Atomic Habits",
-      meta: "Non-fiction · 4.6 ★",
-    },
-    {
-      title: "Dark Matter",
-      meta: "Sci-fi · 4.9 ★",
-    },
-  ];
 
-  const [index, setIndex] = useState(0);
 
-  const next = () => {
-    setIndex((prev) => (prev + 1) % recommendations.length);
-  };
 
-  const prev = () => {
-    setIndex((prev) => (prev - 1 + recommendations.length) % recommendations.length);
-  };
 
 
   const getBookOfWeekImage = (book) => {

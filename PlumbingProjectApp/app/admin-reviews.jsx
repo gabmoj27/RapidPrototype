@@ -8,13 +8,9 @@ import { ScrollView } from "react-native";
 export default function AdminReviews() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [gradeFilter, setGradeFilter] = useState("All");
-  const [schoolFilter, setSchoolFilter] = useState("All");
   const [emailSentFilter, setEmailSentFilter] = useState("All");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [sortBy, setSortBy] = useState("date_received");
-  const [sortOrder, setSortOrder] = useState("desc");
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedReview, setSelectedReview] = useState(null);
@@ -24,7 +20,6 @@ export default function AdminReviews() {
   const [updating, setUpdating] = useState(null);
   const [emailDraftModal, setEmailDraftModal] = useState({ show: false, draft: null, reviewId: null });
   const [loadingDraft, setLoadingDraft] = useState(null);
-  const [hoveredUser, setHoveredUser] = useState(null);
   const [hoverHours, setHoverHours] = useState({});
   const [hoveredRow, setHoveredRow] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -34,7 +29,7 @@ export default function AdminReviews() {
     fetch('https://bibliomaniacs-ytnd.onrender.com/clear_cache', { method: 'POST' });
     fetchReviews();
     fetchStats();
-  }, [statusFilter, gradeFilter, schoolFilter, emailSentFilter, sortBy, sortOrder]);
+  }, [statusFilter, emailSentFilter]);
 
   const getIdToken = async () => {
     const auth = getAuth();
@@ -48,17 +43,15 @@ export default function AdminReviews() {
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "All") params.append("status", statusFilter.toLowerCase());
-      if (gradeFilter !== "All") params.append("grade", gradeFilter);
-      if (schoolFilter !== "All") params.append("school", schoolFilter);
       if (emailSentFilter !== "All") params.append("email_sent", emailSentFilter === "Sent" ? "sent" : "not_sent");
       if (search) params.append("search", search);
-      params.append("sort_by", sortBy);
-      params.append("sort_order", sortOrder);
+      params.append("sort_by", "date_received");
+      params.append("sort_order", "desc");
 
       const response = await fetch(`https://bibliomaniacs-ytnd.onrender.com/get_reviews?${params}`);
       const data = await response.json();
       setReviews(data);
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch reviews");
     } finally {
       setLoading(false);
@@ -70,7 +63,7 @@ export default function AdminReviews() {
       const response = await fetch("https://bibliomaniacs-ytnd.onrender.com/get_review_stats");
       const data = await response.json();
       setStats(data);
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch stats");
     }
   };
@@ -93,7 +86,7 @@ export default function AdminReviews() {
         ...prev,
         [email]: data.total_hours || 0
       }));
-    } catch (err) {
+    } catch {
       console.error("Failed to fetch user hours");
     }
   };
@@ -103,7 +96,7 @@ export default function AdminReviews() {
       await fetch('https://bibliomaniacs-ytnd.onrender.com/clear_cache', { method: 'POST' });
       await fetchReviews();
       await fetchStats();
-    } catch (err) {
+    } catch {
       fetchReviews();
       fetchStats();
     }
@@ -244,7 +237,7 @@ export default function AdminReviews() {
               }),
             });
           }
-        } catch (notifErr) {
+        } catch {
           console.error("Failed to send notification");
         }
 
@@ -265,7 +258,7 @@ export default function AdminReviews() {
         const error = await response.json();
         alert(error.error || "Failed to update review");
       }
-    } catch (error) {
+    } catch {
       alert("Failed to update review");
     } finally {
       setUpdating(null);
@@ -288,7 +281,7 @@ export default function AdminReviews() {
       if (response.ok) {
         await clearCacheAndRefresh();
       }
-    } catch (error) {
+    } catch {
       console.error("Failed to toggle email status");
     }
   };
@@ -314,7 +307,7 @@ export default function AdminReviews() {
         const error = await response.json();
         alert(error.error || "Failed to generate email draft");
       }
-    } catch (error) {
+    } catch {
       alert("Failed to generate email draft");
     } finally {
       setLoadingDraft(null);
@@ -338,7 +331,7 @@ export default function AdminReviews() {
         const error = await response.json();
         alert(error.error || "Failed to mark email as sent");
       }
-    } catch (error) {
+    } catch {
       alert("Failed to mark email as sent");
     }
   };
@@ -385,9 +378,6 @@ export default function AdminReviews() {
     setShowDetailModal(true);
   };
 
-  const uniqueGrades = ["All", ...new Set(reviews.map(r => r.grade).filter(Boolean))].sort();
-  const uniqueSchools = ["All", ...new Set(reviews.map(r => r.school).filter(Boolean))].sort();
-  
   useEffect(() => {
     const auth = getAuth();
 
@@ -409,7 +399,7 @@ export default function AdminReviews() {
         if (filtered.length !== current.length) {
           await updateDoc(userRef, { notifications: filtered });
         }
-      } catch (err) {
+      } catch {
         console.error("Failed clearing new_review notifications");
       }
     });
@@ -438,7 +428,7 @@ export default function AdminReviews() {
         if (filtered.length !== current.length) {
           await updateDoc(userRef, { notifications: filtered });
         }
-      } catch (err) {
+      } catch {
         console.error("Failed clearing new_review notifications");
       }
     });

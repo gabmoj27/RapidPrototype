@@ -15,12 +15,10 @@ export default function LandingPage() {
   const CARD_WIDTH = Math.min(width * 0.7, 340);
 
   const [authReady, setAuthReady] = useState(false);
-  const [loadingBook, setLoadingBook] = useState(true);
   const API_BASE_URL = "https://bibliomaniacs-ytnd.onrender.com";
   const [bookOfTheWeekGenre, setbookOfTheWeekGenre] = useState("");
 
 
-  const [index, setIndex] = useState(0);
 
   const GENRE_IMAGES = {
     horror: "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1",
@@ -78,13 +76,7 @@ export default function LandingPage() {
     }
   }, [bookOfWeek]);
   
-  const next = () => {
-    setIndex((prev) => (prev + 1) % topRecs.length);
-  };
 
-  const prev = () => {
-    setIndex((prev) => (prev - 1 + topRecs.length) % topRecs.length);
-  };
 
   const topRecs = [
     {
@@ -165,8 +157,6 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const auth = getAuth();
-
     if (authReady) {
       fetchBookOfWeek();
     }
@@ -174,7 +164,6 @@ export default function LandingPage() {
 
   const fetchBookOfWeek = async () => {
     try {
-      setLoadingBook(true);
       const response = await fetch(`${API_BASE_URL}/get_book_of_week`);
 
       if (response.ok) {
@@ -186,8 +175,6 @@ export default function LandingPage() {
       }
     } catch (error) {
       console.error("Error fetching book of the week:", error);
-    } finally {
-      setLoadingBook(false);
     }
   };
 
