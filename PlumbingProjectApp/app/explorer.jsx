@@ -3,6 +3,7 @@ import { Search, Star, ThumbsUp, Calendar, TrendingUp, TrendingDown, Filter, Arr
 import { View, Text, TextInput, Pressable, ScrollView, Alert } from "react-native";
 import { getAuth } from "firebase/auth";
 import { useLocalSearchParams } from "expo-router";
+import { setReviewSaved, useSavedReviews } from "../components/savedReviewStore";
 
 export default function AllReviews() {
   const [search, setSearch] = useState("");
@@ -16,6 +17,7 @@ export default function AllReviews() {
   const [userRating, setUserRating] = useState(0);
   const [userStarHover, setUserStarHover] = useState(0);
   const { reviewId } = useLocalSearchParams();
+  const savedReviews = useSavedReviews();
   const GENRE_IMAGES = {
     horror: "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1",
     fantasy: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23",
@@ -272,6 +274,7 @@ export default function AllReviews() {
 
   // Expanded Review Modal
   if (selectedReview) {
+    const isSaved = savedReviews.some((item) => String(item.id) === String(selectedReview.id));
     const reviewerName = selectedReview.anonymous === "anonymous" 
       ? "Anonymous" 
       : selectedReview.anonymous === "first name only"
@@ -378,7 +381,14 @@ export default function AllReviews() {
             
             {/* Full Review Content */}
             <div className="p-8 md:p-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Review</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h2 className="text-2xl font-bold text-gray-900">Review</h2>
+  <button type="button" aria-pressed={isSaved}
+    onClick={() => setReviewSaved(selectedReview, !isSaved)}
+    className="rounded-lg border border-emerald-200 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50">
+    {isSaved ? "Unsave review" : "Save review"}
+  </button>
+</div>
               <div className="prose prose-lg max-w-none">
                 <p className="text-gray-700 leading-relaxed whitespace-pre-line">
                   {selectedReview.review}

@@ -9,6 +9,8 @@ import { signInWithPopup, GoogleAuthProvider} from "firebase/auth";
 import { Ionicons, Octicons, FontAwesome5, AntDesign } from "@expo/vector-icons";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import axios from "axios";
+import AvatarPickerModal, { AVATARS, AvatarArtwork } from "../components/AvatarPickerModal";
+import { setProfileAvatar, useProfileAvatar } from "../components/avatarStore";
 import './global.css';
 
 export default function Layout() {
@@ -18,6 +20,9 @@ export default function Layout() {
 
   const db = getFirestore(app);
   const [currentUser, setCurrentUser] = useState(null);
+  const avatarId = useProfileAvatar();
+  const [avatarPickerVisible, setAvatarPickerVisible] = useState(false);
+  const selectedAvatar = AVATARS.find((avatar) => avatar.id === avatarId);
 
   // Map a route to a simple page name  
   function getPage() {
@@ -28,6 +33,7 @@ export default function Layout() {
     if (pathname.startsWith("/recommendation-list-prototype")) return "recommendation-list-prototype";
     if (pathname.startsWith("/explorer")) return "explorer";
     if (pathname.startsWith("/myreviews")) return "myreviews";
+    if (pathname.startsWith("/saved-reviews")) return "saved-reviews";
     if (pathname.startsWith("/reviewpage")) return "reviewpage";
     if (pathname.startsWith("/profile")) return "profile";
     if (pathname.startsWith("/admin-reviews")) return "admin-reviews";
@@ -207,17 +213,6 @@ export default function Layout() {
     }
   };
 
-  const profileDirect = () => {
-    fetchRole();
-
-    if (role == "no account" || role == null) {
-      handleGoogleSignIn();
-    } else {
-      router.push("/profile");
-    }
-  }
-
-
   function NavItem({ icon, IconSet, label, page, href }) {
     const isActive = getPage() === page;
   
@@ -279,10 +274,30 @@ export default function Layout() {
       </View>
 
       <Pressable
-        className="iconBtn ml-auto rounded-full"
-        onPress={() => profileDirect()}
+        className="iconBtn"
+        accessibilityRole="button"
+        accessibilityLabel="Saved reviews"
+        style={{ cursor: "pointer" }}
+        onPress={() => {
+          setNotifOpen(false);
+          setIsOpen(false);
+          router.push("/saved-reviews");
+        }}
       >
-        <Ionicons name="person-circle-outline" size={20} color='rgb(71, 71, 71)' />
+        <Ionicons name="bookmark-outline" size={20} color="rgb(71, 71, 71)" />
+      </Pressable>
+      <Pressable
+        className="iconBtn ml-auto rounded-full"
+        accessibilityRole="button"
+        accessibilityLabel="Choose a profile picture"
+        style={{ cursor: "pointer" }}
+        onPress={() => setAvatarPickerVisible(true)}
+      >
+        {selectedAvatar ? (
+          <AvatarArtwork avatar={selectedAvatar} size={24} />
+        ) : (
+          <Ionicons name="person-circle-outline" size={20} color="rgb(71, 71, 71)" />
+        )}
       </Pressable>
     </View>
 
@@ -495,6 +510,15 @@ export default function Layout() {
           )}
         </View>
       </Animated.View>
+    <AvatarPickerModal
+      visible={avatarPickerVisible}
+      selectedId={avatarId}
+      onClose={() => setAvatarPickerVisible(false)}
+      onSelect={(id) => {
+        setProfileAvatar(id);
+        setAvatarPickerVisible(false);
+      }}
+    />
     </SafeAreaView>
 
     

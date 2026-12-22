@@ -6,6 +6,8 @@ import { auth, app } from "../backend/firebaseConfig";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc, deleteField } from "firebase/firestore";
 import axios from "axios";
+import AvatarPickerModal, { AVATARS, AvatarArtwork } from "../components/AvatarPickerModal";
+import { setProfileAvatar, useProfileAvatar } from "../components/avatarStore";
   
 
 const Text = ({ style, ...props }) => (
@@ -57,6 +59,8 @@ export default function ProfilePage() {
     const [savingProfile, setSavingProfile] = useState(false);
     const [saveError, setSaveError] = useState("");
     const [saveMessage, setSaveMessage] = useState("");
+    const avatarId = useProfileAvatar();
+    const [avatarPickerVisible, setAvatarPickerVisible] = useState(false);
 
     const gradeOptions = ["6", "7", "8", "9", "10", "11", "12"];
 
@@ -109,6 +113,11 @@ export default function ProfilePage() {
         } finally {
           setLoading(false);
         }
+    };
+
+    const selectAvatar = (id) => {
+        setProfileAvatar(id);
+        setAvatarPickerVisible(false);
     };
 
     const saveProfile = async () => {
@@ -203,6 +212,7 @@ export default function ProfilePage() {
 useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
         if (!user) {
+            setAvatarPickerVisible(false);
             setUserUid(null);
             setEmail("");
             setLoading(false);
@@ -247,6 +257,7 @@ const handleLogout = async () => {
 
 const fullName = `${first_name} ${last_name}`.trim() || "Reader Profile";
 const initials = `${first_name?.[0] || ""}${last_name?.[0] || ""}`.toUpperCase() || "R";
+const selectedAvatar = AVATARS.find((avatar) => avatar.id === avatarId);
 const approvedReviews = reviews.filter((review) => String(review.status).toLowerCase() === "approved");
 
 if (loading) {
@@ -272,9 +283,23 @@ return (
                 <Text className="text-sm font-semibold text-[#2f6fae]">Edit profile</Text>
               </Pressable>
 
-              <View className="mb-4 h-28 w-28 items-center justify-center rounded-full border-[5px] border-[#d5e5f6] bg-[#eaf2fb] shadow-sm">
-                <Text className="text-3xl font-extrabold tracking-wide text-[#326da8]">{initials}</Text>
-              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Choose a profile picture"
+                accessibilityHint="Opens the profile picture picker"
+                onPress={() => setAvatarPickerVisible(true)}
+                className="mb-4 h-28 w-28 items-center justify-center rounded-full border-[5px] border-[#d5e5f6] bg-[#eaf2fb] shadow-sm"
+                style={{ cursor: "pointer" }}
+              >
+                {selectedAvatar ? (
+                  <AvatarArtwork avatar={selectedAvatar} size={100} />
+                ) : (
+                  <Text className="text-3xl font-extrabold tracking-wide text-[#326da8]">{initials}</Text>
+                )}
+                <View className="absolute bottom-0 right-0 rounded-full border-2 border-white bg-[#2f6fae] p-1.5">
+                  <Ionicons name="camera-outline" size={15} color="white" />
+                </View>
+              </Pressable>
               <Text className="text-center text-3xl font-extrabold tracking-tight text-[#173b63]">{fullName}</Text>
               <Text className="mt-1 text-sm text-[#6d7f94]">{email || "Reader profile"}</Text>
               <View className="mt-2 rounded-full bg-[#eaf2fb] px-3 py-1">
@@ -411,6 +436,13 @@ return (
             </Pressable>
           </View>
 
+            <AvatarPickerModal
+                visible={avatarPickerVisible}
+                selectedId={avatarId}
+                initials={initials}
+                onClose={() => setAvatarPickerVisible(false)}
+                onSelect={selectAvatar}
+            />
             <Modal
                 transparent
                 animationType="slide"
