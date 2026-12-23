@@ -48,6 +48,7 @@ export default function ProfilePage() {
     ];
 
     const [modalVisible, setModalVisible] = useState(false);
+    const [editMode, setEditMode] = useState("profile");
     const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
 
     const [editFirstName, setEditFirstName] = useState("");
@@ -65,7 +66,9 @@ export default function ProfilePage() {
     const gradeOptions = ["6", "7", "8", "9", "10", "11", "12"];
 
 
-    const openModal = () => {
+    const openModal = (mode = "profile") => {
+        setEditMode(mode);
+        setGenreDropdownOpen(false);
         setEditFirstName(first_name);
         setEditLastName(last_name);
         setEditPhone(phone);
@@ -130,27 +133,24 @@ export default function ProfilePage() {
 
         const updates = {};
 
+        const editIdentity = editMode === "profile";
+        const editDetails = editMode !== "genres";
+        const editFavorites = editMode !== "details" && role !== "admin";
         const fn = editFirstName.trim();
-        if (fn) updates.first_name = fn;
-        else updates.first_name = deleteField();
+        if (editIdentity) updates.first_name = fn || deleteField();
 
         const ln = editLastName.trim();
-        if (ln) updates.last_name = ln;
-        else updates.last_name = deleteField();
+        if (editIdentity) updates.last_name = ln || deleteField();
 
         const p = editPhone.trim();
-        if (p) updates.phone = p;
-        else updates.phone = deleteField();
+        if (editDetails) updates.phone = p || deleteField();
 
-        if (editGrade) updates.grade = editGrade;
-        else updates.grade = deleteField();
+        if (editDetails && role !== "admin") updates.grade = editGrade || deleteField();
 
         const s = editSchool.trim();
-        if (s) updates.school = s;
-        else updates.school = deleteField();
+        if (editDetails && role !== "admin") updates.school = s || deleteField();
 
-        if (editGenres.length > 0) updates.favoriteGenres = editGenres;
-        else updates.favoriteGenres = deleteField();
+        if (editFavorites) updates.favoriteGenres = editGenres.length ? editGenres : deleteField();
 
         setSavingProfile(true);
         setSaveError("");
@@ -159,12 +159,9 @@ export default function ProfilePage() {
             // merge also creates the profile document if it does not exist yet.
             await setDoc(userRef, updates, { merge: true });
 
-            setFirstName(fn);
-            setLastName(ln);
-            setPhone(p);
-            setGrade(editGrade);
-            setSchool(s);
-            setGenres(editGenres);
+            if (editIdentity) { setFirstName(fn); setLastName(ln); }
+            if (editDetails) { setPhone(p); setGrade(editGrade); setSchool(s); }
+            if (editFavorites) setGenres(editGenres);
             setModalVisible(false);
             setSaveMessage("Your profile has been updated.");
         } catch (error) {
@@ -276,7 +273,7 @@ return (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Edit profile"
-                onPress={openModal}
+                onPress={() => openModal("profile")}
                 className="absolute right-4 top-4 flex-row items-center gap-2 rounded-xl border border-[#d8e4f1] bg-white px-3 py-2 sm:right-6 sm:top-6"
               >
                 <Ionicons name="create-outline" size={17} color="#2f6fae" />
@@ -310,7 +307,14 @@ return (
 
               {role !== "admin" && (
                 <View className="mt-5 w-full items-center">
-                  <Text className="mb-2 text-xs font-bold uppercase tracking-[0.13em] text-[#657a92]">Favorite genres</Text>
+                  <View className="mb-2 flex-row items-center gap-3">
+                    <Text className="text-xs font-bold uppercase tracking-[0.13em] text-[#657a92]">Favorite genres</Text>
+                    {genres.length > 0 && (
+                      <Pressable accessibilityRole="button" onPress={() => openModal("genres")}>
+                        <Text className="text-xs font-semibold text-[#2f6fae]">Edit genres</Text>
+                      </Pressable>
+                    )}
+                  </View>
                   {genres.length ? (
                     <View className="flex-row flex-wrap justify-center gap-2">
                       {genres.map((genre) => (
@@ -320,7 +324,7 @@ return (
                       ))}
                     </View>
                   ) : (
-                    <Pressable onPress={openModal} className="rounded-full border border-dashed border-[#b7cce3] px-3.5 py-1.5">
+                    <Pressable onPress={() => openModal("genres")} className="rounded-full border border-dashed border-[#b7cce3] px-3.5 py-1.5">
                       <Text className="text-xs font-medium text-[#587493]">Add your favorite genres</Text>
                     </Pressable>
                   )}
@@ -348,7 +352,7 @@ return (
                   </View>
                   <Text className="text-lg font-bold text-[#1f426b]">Your book showcase</Text>
                   <Text className="mt-2 text-sm leading-5 text-[#65778b]">Share a book you’re reading now or one you’d recommend to a friend.</Text>
-                  <Pressable onPress={openModal} className="mt-4 flex-row items-center gap-1.5 self-start">
+                  <Pressable onPress={() => openModal("profile")} className="mt-4 flex-row items-center gap-1.5 self-start">
                     <Text className="text-sm font-bold text-[#2f6fae]">Personalize your profile</Text>
                     <Ionicons name="chevron-forward" size={15} color="#2f6fae" />
                   </Pressable>
@@ -410,7 +414,12 @@ return (
             </View>
 
             <View className="mt-7 rounded-2xl border border-[#dce6f1] bg-white p-5">
-              <Text className="text-base font-bold text-[#1f426b]">Account details</Text>
+              <View className="flex-row items-center justify-between gap-3">
+                <Text className="text-base font-bold text-[#1f426b]">Account details</Text>
+                <Pressable accessibilityRole="button" onPress={() => openModal("details")} className="rounded-xl border border-[#d8e4f1] px-3 py-2">
+                  <Text className="text-sm font-semibold text-[#2f6fae]">Edit Details</Text>
+                </Pressable>
+              </View>
               <View className="mt-3 flex-row flex-wrap gap-x-8 gap-y-3">
                 <View className="min-w-[140px] flex-1">
                   <Text className="text-xs font-semibold uppercase tracking-wide text-[#7b8a9b]">Phone</Text>
@@ -455,8 +464,9 @@ return (
                             className="modalScroll"
                             contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
                         >
-                            <Text className="modalTitle">Edit Profile</Text>
+                            <Text className="modalTitle">{editMode === "genres" ? "Favorite Genres" : editMode === "details" ? "Edit Details" : "Edit Profile"}</Text>
 
+                            {editMode === "profile" && (<>
                             <Text className="inputLabel">Name</Text>
                             <View className="flex-row gap-3 mb-2">
                                 <TextInput
@@ -483,6 +493,8 @@ return (
                                     focusable={false}
                                 />
                             </View>
+                            </>)}
+                            {editMode !== "genres" && (<>
                             <Text className="inputLabel">Phone Number</Text>
                             <TextInput
                                 className="modalInput"
@@ -529,6 +541,10 @@ return (
                                         onChangeText={setEditSchool}
                                     />
 
+                                </>
+                            )}
+                            </>)}
+                            {role !== "admin" && editMode !== "details" && (<>
                                     <Text className="inputLabel">Favorite Genres</Text>
                                     <Pressable
                                         className="dropdownBtn"

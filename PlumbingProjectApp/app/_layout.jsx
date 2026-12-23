@@ -9,8 +9,8 @@ import { signInWithPopup, GoogleAuthProvider} from "firebase/auth";
 import { Ionicons, Octicons, FontAwesome5, AntDesign } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
 import axios from "axios";
-import AvatarPickerModal, { AVATARS, AvatarArtwork } from "../components/AvatarPickerModal";
-import { setProfileAvatar, useProfileAvatar } from "../components/avatarStore";
+import { AVATARS, AvatarArtwork } from "../components/AvatarPickerModal";
+import { useProfileAvatar } from "../components/avatarStore";
 import './global.css';
 
 export default function Layout() {
@@ -21,7 +21,6 @@ export default function Layout() {
   const db = getFirestore(app);
   const [currentUser, setCurrentUser] = useState(null);
   const avatarId = useProfileAvatar();
-  const [avatarPickerVisible, setAvatarPickerVisible] = useState(false);
   const selectedAvatar = AVATARS.find((avatar) => avatar.id === avatarId);
 
   // Map a route to a simple page name  
@@ -289,9 +288,9 @@ export default function Layout() {
       <Pressable
         className="iconBtn ml-auto rounded-full"
         accessibilityRole="button"
-        accessibilityLabel="Choose a profile picture"
+        accessibilityLabel="Profile"
         style={{ cursor: "pointer" }}
-        onPress={() => setAvatarPickerVisible(true)}
+        onPress={() => { setNotifOpen(false); setIsOpen(false); router.push("/profile"); }}
       >
         {selectedAvatar ? (
           <AvatarArtwork avatar={selectedAvatar} size={24} />
@@ -510,15 +509,6 @@ export default function Layout() {
           )}
         </View>
       </Animated.View>
-    <AvatarPickerModal
-      visible={avatarPickerVisible}
-      selectedId={avatarId}
-      onClose={() => setAvatarPickerVisible(false)}
-      onSelect={(id) => {
-        setProfileAvatar(id);
-        setAvatarPickerVisible(false);
-      }}
-    />
     </SafeAreaView>
 
     
