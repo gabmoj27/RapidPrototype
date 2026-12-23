@@ -1,16 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TextInput, ScrollView, SafeAreaContext, TouchableOpacity } from "react-native";
+import { useState, useEffect, useRef } from "react";
 import ReviewModal from "./reviewmodal";
 import { RequireAccess } from "../components/requireaccess";
 import { getAuth } from "firebase/auth";
-import { auth, app } from "../backend/firebaseConfig";
-import { getFirestore, doc, getDoc, updateDoc, deleteField } from "firebase/firestore";
+import { app } from "../backend/firebaseConfig";
+import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
 
 export default function MyReviews() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [sortOrder, setSortOrder] = useState("newest");
-  const [userName] = useState("John Smith");
+  const sortOrder = "newest";
   const [bookTitle, setBookTitle] = useState("");
   const [authorName, setAuthorName] = useState("");
   const [review, setReview] = useState("");
@@ -27,7 +25,6 @@ export default function MyReviews() {
   const [anonPref, setAnonPref] = useState("");
   const [recommendedGrades, setRecommendedGrades] = useState([]);
   const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
@@ -77,18 +74,6 @@ export default function MyReviews() {
       return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
     });
 
-  const exportCSV = () => {
-    const headers = ["Book Title", "Review", "Rating", "Status", "Date"];
-    const rows = filtered.map(r => [r.bookTitle, r.review, r.rating, r.status, r.createdAt]);
-    const csvContent = [headers.join(","), ...rows.map(row => row.map(cell => `"${cell}"`).join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "my_reviews.csv";
-    a.click();
-    window.URL.revokeObjectURL(url);
-  };
 
   const handleTitleChange = (text) => {
     setBookTitle(text);
@@ -186,8 +171,6 @@ export default function MyReviews() {
       );
     } catch (err) {
       console.error("Failed to load reviews:", err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -258,8 +241,6 @@ export default function MyReviews() {
       }
     } catch (err) {
       console.error("Failed to load profile:", err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -268,7 +249,6 @@ export default function MyReviews() {
 
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (!user) {
-        setLoading(false);
         return;
       }
 
@@ -423,39 +403,6 @@ export default function MyReviews() {
     setShowViewModal(true);
   };
 
-  const generateCertificate = () => {
-    const certificateHTML = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          @page { size: landscape; margin: 0; }
-          body { margin: 0; padding: 0; font-family: 'Georgia', serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
-          .certificate { width: 800px; padding: 60px; background: white; border: 20px solid #2b7a4b; box-shadow: 0 0 50px rgba(0,0,0,0.3); text-align: center; position: relative; }
-          .header { font-size: 48px; font-weight: bold; color: #2b7a4b; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 4px; }
-          .name { font-size: 36px; font-weight: bold; color: #1a4d2e; text-decoration: underline; margin: 20px 0; }
-          .hours { font-size: 32px; font-weight: bold; color: #2b7a4b; margin: 20px 0; }
-        </style>
-      </head>
-      <body>
-        <div class="certificate">
-          <div class="header">Certificate of Appreciation</div>
-          <div class="name">${firstName} ${lastName}</div>
-          <div class="hours">${volunteerHours} Volunteer Hours</div>
-          <div class="date">Issued on ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
-        </div>
-      </body>
-      </html>
-    `;
-    const blob = new Blob([certificateHTML], { type: "text/html" });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    // ✅ FIXED: Use actual firstName + lastName instead of hardcoded userName
-    a.download = `volunteer_certificate_${`${firstName} ${lastName}`.trim().replace(/\s+/g, '_')}.html`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-  };
 
   useEffect(() => {
     const auth = getAuth();
@@ -544,21 +491,6 @@ export default function MyReviews() {
               <div className="text-sm text-gray-500 font-semibold">Reviews Left Today</div>
             </div>
           </div>
-
-          {/* Action Buttons */}
-          {/* <div className="flex flex-wrap gap-3 mb-6 justify-center bg-white p-6 rounded-lg shadow-sm">
-          <div className="flex flex-wrap justify-center gap-4">
-            <button onClick={exportCSV} className="bg-green-900 text-white font-bold py-4 px-8 rounded-lg">Export CSV</button>
-            <button onClick={generateCertificate} className="bg-blue-700 text-white font-bold py-4 px-8 rounded-lg">📜 Certificate</button>
-            <button
-              onClick={() => setModalVisible(true)}
-              className={`bg-green-700 text-white font-bold py-4 px-8 rounded-lg ${dailyReviewsRemaining === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={dailyReviewsRemaining === 0}
-            >
-              + Add New Review {dailyReviewsRemaining > 0 && `(${dailyReviewsRemaining} left today)`}
-            </button>
-          </div>
-          </div> */}
 
           {/* Filters */}
           <div className="flex flex-wrap gap-3 mb-6 justify-center bg-white p-6 rounded-lg shadow-sm">

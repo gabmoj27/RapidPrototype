@@ -1,30 +1,16 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
 import { RequireAccess } from "../components/requireaccess";
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getAuth } from "firebase/auth";
-import { auth, app } from "../backend/firebaseConfig";
-import { getFirestore, doc, getDoc, updateDoc } from "firebase/firestore";
-import { Mail, MailCheck, Filter, Scroll } from "lucide-react";
-import { Ionicons, Octicons, FontAwesome5, AntDesign, Feather } from "@expo/vector-icons";
-import logoUrl from '../assets/logo.png';
+import { app } from "../backend/firebaseConfig";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { Feather } from "@expo/vector-icons";
 
 
 export default function ArchiveScreen() {
-    const [search, setSearch] = useState("");
-    const [sortOrder, setSortOrder] = useState("newest");
+    const search = "";
+    const sortOrder = "newest";
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
-    const [gradeLevel, setGradeLevel] = useState("");
-    const [school, setSchool] = useState("");
-    const [email, setEmail] = useState("");
-    const [phoneNumber, setPhoneNumber] = useState("");
-    const [anonPref, setAnonPref] = useState("");
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [openRows, setOpenRows] = useState({});
@@ -32,16 +18,9 @@ export default function ArchiveScreen() {
 
     const debounceTimer = useRef(null);
 
-    const statusColor = {
-        Approved: "#2b7a4b",
-        Pending: "#cc9a06",
-        Rejected: "#c0392b",
-    };
 
     const db = getFirestore(app);
 
-    const approvedReviews = reviews.filter(r => r.status === "Approved").length;
-    const volunteerHours = (approvedReviews * 0.5).toFixed(1);
 
     const parseDate = (d) => {
         console.log(d);
@@ -166,18 +145,10 @@ export default function ArchiveScreen() {
             const data = snap.data();
             setFirstName(data.first_name ?? "");
             setLastName(data.last_name ?? "");
-            setGradeLevel(data.grade ?? "");
-            setEmail(data.email ?? "");
-            setPhoneNumber(data.phone ?? "");
-            setSchool(data.school ?? "");
             setPastCertificates(data.past_certificates ?? []);
         } else {
             setFirstName("");
             setLastName("");
-            setGradeLevel("");
-            setEmail("");
-            setPhoneNumber("");
-            setSchool("");
             setPastCertificates([]);
         }
         } catch (err) {
@@ -313,8 +284,6 @@ export default function ArchiveScreen() {
                                 </thead>
                                 <tbody>
                                     {filtered.map((r) => {
-                                    const status = r.approved ? "Approved" : (r.date_processed ? "Rejected" : "Pending");
-
                                     return (
                                         <tr key={r.id} className="border-b border-green-100 hover:bg-green-50 transition-colors">
 

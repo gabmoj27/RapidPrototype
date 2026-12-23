@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, Image, ScrollView } from "react-native";
+import { useState } from "react";
+import { ScrollView } from "react-native";
 
 export default function FileDownload() {
   const [csvData, setCsvData] = useState([]);

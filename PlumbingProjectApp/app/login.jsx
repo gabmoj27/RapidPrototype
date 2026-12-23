@@ -1,22 +1,18 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
-import { initializeApp } from "firebase/app";
 import {
-  getAuth,
   signInWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
   signOut
 } from "firebase/auth";
 import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
-import { useRouter } from "expo-router";
 import axios from "axios";
 import { auth, app } from "../backend/firebaseConfig";
 
 const db = getFirestore(app);
 
 export default function Login() {
-  const router = useRouter();
   const [currentUser, setCurrentUser] = useState(null);
   const [role, setRole] = useState(null);
 
